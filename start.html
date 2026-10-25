@@ -1,0 +1,429 @@
+
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CZM Hungary StartPage</title>
+
+<style>
+:root {
+    --blue: #00d9ff;
+    --purple: #8b5cf6;
+    --panel: rgba(8, 18, 43, .82);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    color: #fff;
+    background:
+        radial-gradient(ellipse at 20% 20%, #123b75 0, transparent 45%),
+        radial-gradient(ellipse at 80% 80%, #30145b 0, transparent 40%),
+        linear-gradient(135deg, #030817, #081b3b 55%, #05091b);
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(0,217,255,.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,217,255,.055) 1px, transparent 1px);
+    background-size: 42px 42px;
+    mask-image: linear-gradient(to bottom, black, transparent);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 7%;
+    border-bottom: 1px solid #00d9ff35;
+    background: #02081788;
+}
+
+.logo {
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--blue);
+    text-shadow: 0 0 15px #00d9ff88;
+}
+
+.status {
+    color: #7ef7c5;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+main {
+    width: min(900px, 92%);
+    margin: 65px auto;
+    text-align: center;
+}
+
+.eyebrow {
+    color: var(--blue);
+    letter-spacing: 5px;
+    font-size: 12px;
+}
+
+h1 {
+    font-size: clamp(34px, 7vw, 62px);
+    margin: 14px 0;
+    text-transform: uppercase;
+    font-weight: 900;
+    text-shadow: 0 0 28px #00d9ff55;
+}
+
+.subtitle {
+    color: #9eb4d6;
+    margin-bottom: 35px;
+}
+
+.clock-panel, .weather-panel {
+    background: var(--panel);
+    border: 1px solid #00d9ff55;
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 0 35px #00aaff12,
+                inset 0 0 25px #00aaff08;
+    backdrop-filter: blur(12px);
+}
+
+#clock {
+    font-size: clamp(42px, 9vw, 72px);
+    font-weight: bold;
+    letter-spacing: 4px;
+    color: var(--blue);
+    text-shadow: 0 0 25px #00d9ff66;
+    font-variant-numeric: tabular-nums;
+}
+
+#date {
+    color: #c2d4ef;
+    margin-top: 8px;
+    text-transform: capitalize;
+}
+
+.search {
+    display: flex;
+    gap: 10px;
+    margin: 25px auto;
+    max-width: 650px;
+}
+
+input, button {
+    font: inherit;
+}
+
+.search input {
+    flex: 1;
+    min-width: 0;
+    padding: 16px 20px;
+    color: white;
+    background: #09152c;
+    border: 1px solid #00d9ff66;
+    border-radius: 12px;
+    outline: none;
+}
+
+.search input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 15px #00d9ff22;
+}
+
+button, .tile {
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+button {
+    border: 1px solid var(--blue);
+    background: #00d9ff15;
+    color: var(--blue);
+    padding: 13px 20px;
+    border-radius: 12px;
+}
+
+button:hover, .tile:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 22px #00d9ff35;
+}
+
+.section-title {
+    text-align: left;
+    color: #9eb4d6;
+    font-size: 12px;
+    letter-spacing: 3px;
+    margin: 35px 0 15px;
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 13px;
+}
+
+.tile {
+    text-decoration: none;
+    color: white;
+    padding: 22px 8px;
+    border: 1px solid #49628b66;
+    border-radius: 14px;
+    background: #0b1830cc;
+}
+
+.tile .emoji {
+    display: block;
+    font-size: 28px;
+    margin-bottom: 12px;
+}
+
+.tile span:last-child {
+    font-size: 13px;
+}
+
+.weather-panel {
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.weather-panel h2 {
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.weather-panel p {
+    color: #a8bad6;
+    font-size: 13px;
+    margin: 0;
+}
+
+.weather-temp {
+    font-size: 30px;
+    color: var(--blue);
+}
+
+.tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+footer {
+    color: #637a9e;
+    font-size: 12px;
+    padding: 30px;
+    text-align: center;
+}
+
+@media (max-width: 560px) {
+    header { padding: 18px 5%; }
+    .logo { font-size: 17px; }
+    main { margin: 40px auto; }
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .search { flex-direction: column; }
+    .search button { width: 100%; }
+}
+</style>
+</head>
+
+<body>
+<header>
+    <div class="logo">⚡ CZM Startlap</div>
+
+    <a href="https://czmhungary.github.io/czm-systems/" class="tile">
+        CZM Download Page
+    </a>
+</header>
+
+<main>
+    <div class="eyebrow">ÜDV ITTHON</div>
+
+
+    <section class="clock-panel">
+        <div id="clock">00:00:00</div>
+        <div id="date">Dátum betöltése...</div>
+    </section>
+
+    <section class="weather-panel">
+        <div>
+            <h2>🌤️ Helyi időjárás</h2>
+            <p id="weatherText">Budapest aktuális időjárásának betöltése...</p>
+        </div>
+        <div class="weather-temp" id="temperature">-- °C</div>
+        <div class="tools">
+            <button type="button" id="weatherButton">
+                Időjárás frissítése
+            </button>
+            <button type="button" id="cityButton">
+                Város módosítása
+            </button>
+        </div>
+    </section>
+
+    <form class="search" action="https://www.duckduckgo.com" method="get">
+        <input name="q" type="search"
+               placeholder="🔎 Keress..."
+               aria-label="Google keresés" required>
+        <button type="submit">KERESÉS ↗</button>
+    </form>
+
+    <div class="section-title">// GYORS ELÉRÉSEK</div>
+
+    <section class="tiles">
+        <a class="tile" href="https://www.youtube.com">
+            <span class="emoji">▶️</span>
+            <span>YouTube</span>
+        </a>
+        <a class="tile" href="https://www.trashcity.net">
+            <span class="emoji">🎮</span>
+            <span>TrashCity</span>
+        </a>
+        <a class="tile" href="https://www.accounts.proton.me">
+            <span class="emoji">💬</span>
+            <span>Protonmail</span>
+        </a>
+        <a class="tile" href="https://accounts.freemail.hu">
+            <span class="emoji">🟣</span>
+            <span>Freemail</span>
+        </a>
+    </section>
+
+</main>
+
+<footer>
+    CZM Hungary Startlap 2026 ⚡
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function updateClock() {
+    const now = new Date();
+
+    $("clock").textContent = now.toLocaleTimeString("hu-HU", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+    });
+
+    $("date").textContent = now.toLocaleDateString("hu-HU", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        weekday: "long"
+    });
+}
+
+updateClock();
+setInterval(updateClock, 1000);
+
+// Időjárás: ingyenes Open-Meteo API, külön API-kulcs nélkül
+let city = "Békéscsaba";
+let latitude = 47.4979;
+let longitude = 19.0402;
+
+async function loadWeather() {
+    $("weatherText").textContent = city + " – időjárás betöltése...";
+    $("temperature").textContent = "-- °C";
+
+    try {
+        const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}` +
+            `&longitude=${longitude}&current=temperature_2m,weather_code` +
+            `&timezone=auto`;
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Hálózati hiba");
+
+        const data = await response.json();
+        const current = data.current;
+
+        const descriptions = {
+            0: "Derült ég",
+            1: "Többnyire derült",
+            2: "Részben felhős",
+            3: "Borult",
+            45: "Ködös",
+            48: "Zúzmarás köd",
+            51: "Enyhe szitálás",
+            53: "Szitálás",
+            55: "Erős szitálás",
+            61: "Enyhe eső",
+            63: "Eső",
+            65: "Erős eső",
+            71: "Enyhe havazás",
+            73: "Havazás",
+            75: "Erős havazás",
+            80: "Záporok",
+            81: "Erős záporok",
+            82: "Heves záporok",
+            95: "Zivatar"
+        };
+
+        $("temperature").textContent =
+            Math.round(current.temperature_2m) + " °C";
+
+        $("weatherText").textContent =
+            city + " · " +
+            (descriptions[current.weather_code] || "Változó időjárás");
+    } catch (error) {
+        $("weatherText").textContent =
+            "Az időjárás most nem érhető el. Ellenőrizd az internetkapcsolatot!";
+    }
+}
+
+$("weatherButton").addEventListener("click", loadWeather);
+
+$("cityButton").addEventListener("click", async () => {
+    const newCity = prompt("Melyik város időjárását szeretnéd látni?", city);
+    if (!newCity || !newCity.trim()) return;
+
+    $("weatherText").textContent = "Város keresése...";
+
+    try {
+        const url =
+            "https://geocoding-api.open-meteo.com/v1/search?name=" +
+            encodeURIComponent(newCity.trim()) +
+            "&count=1&language=hu&format=json";
+
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("Hálózati hiba");
+
+        const data = await response.json();
+        if (!data.results || data.results.length === 0) {
+            $("weatherText").textContent = "Nem található ilyen város.";
+            return;
+        }
+
+        const result = data.results[0];
+        city = result.name;
+        latitude = result.latitude;
+        longitude = result.longitude;
+        await loadWeather();
+    } catch (error) {
+        $("weatherText").textContent =
+            "A város keresése nem sikerült. Próbáld újra!";
+    }
+});
+
+loadWeather();
+</script>
+</body>
+</html>
