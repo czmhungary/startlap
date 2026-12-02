@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CZM Hungary - Startlap</title>
+<link rel="preconnect" href="https://api.open-meteo.com" crossorigin>
+
+<style>
+
+/* CZM Startlap - sötét, 2010-es évek eleji stílus */
+
+:root {
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* fix alapméret, az oldal nem skálázza a betűket az ablakkal */
+html {
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding: 1.2rem;
+    font: 1rem/1.6 Tahoma, Verdana, Arial, sans-serif;
+    color: #c8ccd2;
+    background-color: #1a1c20;
+    background-image: repeating-linear-gradient(45deg,
+        rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 4px);
+}
+
+a {
+    color: #5aa6ec;
+    text-decoration: none;
+}
+
+a:visited {
+    color: #7f9fcf;
+}
+
+a:hover {
+    color: #a6d0f7;
+    text-decoration: underline;
+}
+
+a:focus-visible,
+button:focus-visible {
+    outline: 1px dotted #a6d0f7;
+    outline-offset: 2px;
+}
+
+/* ---------- Oldal keret (kitölti az ablakot) ---------- */
+
+#page {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #23262b;
+    border: 1px solid #0d0e10;
+    border-radius: 6px;
+    box-shadow: 0 0 25px rgba(0, 0, 0, 0.8),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Fejléc ---------- */
+
+#header {
+    flex: none;
+    padding: 1.4rem 1.6rem 1.2rem;
+    background: #2e3238;
+    background: linear-gradient(#3d424a, #25282d);
+    border-bottom: 1px solid #0d0e10;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+#header h1 {
+    margin: 0;
+    font: bold 2.2rem "Trebuchet MS", Tahoma, Arial, sans-serif;
+    letter-spacing: -0.5px;
+    color: #f2f4f7;
+    text-shadow: 0 2px 0 #000, 0 0 14px rgba(70, 150, 235, 0.45);
+}
+
+/* ---------- Menü ---------- */
+
+#nav {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem;
+    padding: 0.55rem 1rem;
+    background: #202328;
+    background: linear-gradient(#34383f, #1f2227);
+    border-bottom: 1px solid #0d0e10;
+}
+
+/* a menügombok és az űrlapgombok közös, fényes külsője */
+#nav a,
+button,
+input[type="submit"],
+input[type="button"] {
+    padding: 0.45rem 1.2rem;
+    font: bold 1rem/1.4 Tahoma, Verdana, Arial, sans-serif;
+    color: #d5d9df;
+    text-shadow: 0 -1px 0 #000;
+    background: #3b4047;
+    background: linear-gradient(#4b5159, #2f3339);
+    border: 1px solid #0f1012;
+    border-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
+                0 1px 2px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+}
+
+#nav a:hover,
+button:hover,
+input[type="submit"]:hover,
+input[type="button"]:hover {
+    color: #fff;
+    text-decoration: none;
+    background: #3d8fd9;
+    background: linear-gradient(#59a5ea, #2a6db3);
+    border-color: #123a63;
+}
+
+button:active,
+input[type="submit"]:active,
+input[type="button"]:active {
+    background: linear-gradient(#2a6db3, #3d8fd9);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Tartalom (3 oszlop: 20% / 55% / 25%) ---------- */
+
+#content {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 20fr) minmax(0, 55fr) minmax(0, 25fr);
+    align-items: start;
+    gap: 1.5rem;
+    padding: 1.4rem;
+    overflow: auto;
+    scrollbar-color: #4b5159 #1d1f23;
+}
+
+/* ---------- Dobozok ---------- */
+
+.box {
+    margin-bottom: 1.4rem;
+    background: #2b2f35;
+    border: 1px solid #0f1012;
+    border-radius: 5px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07),
+                0 2px 5px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+}
+
+.box:last-child {
+    margin-bottom: 0;
+}
+
+.box h2 {
+    margin: 0 0 0.7rem;
+    padding: 0.5rem 0.9rem;
+    font: bold 18px "Trebuchet MS", Tahoma, Arial, sans-serif;
+    color: #fff;
+    text-shadow: 0 -1px 0 #000;
+    background: #3a3f46;
+    background: linear-gradient(#474d55, #2f3338);
+    border-bottom: 2px solid #3d8fd9;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    text-align: center;
+}
+
+/* doboz tartalma, középre igazítva */
+.inside {
+    padding: 0.5rem 1rem 0;
+    text-align: center;
+}
+
+.inside p {
+    margin: 0.6rem 0;
+}
+
+.box > :last-child {
+    margin-bottom: 0.8rem;
+}
+
+#left .box a:before {
+    content: "\00bb\00a0";
+    color: #3d8fd9;
+}
+
+/* ---------- Figyelmeztetés és segédosztályok ---------- */
+
+.notice {
+    padding: 0.5rem 0.8rem;
+    color: #e4d39a;
+    background: #393321;
+    border: 1px dashed #8b7028;
+    border-radius: 3px;
+}
+
+.small {
+    font-size: 0.85rem;
+    color: #9ba4ac;
+}
+
+.status {
+    color: #75d58a;
+    font-weight: bold;
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid #555b60;
+}
+
+/* ---------- Óra és dátum ---------- */
+
+#clock {
+    padding: 0.3rem 0;
+    font: bold 4rem/1.1 "Trebuchet MS", Tahoma, Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: #f2f4f7;
+    text-shadow: 0 2px 0 #000, 0 0 16px rgba(70, 150, 235, 0.5);
+}
+
+#date {
+    margin: 0.2rem 0 0.4rem;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #8abfff;
+    text-shadow: 0 1px 0 #000;
+}
+
+/* ---------- Keresőmezők ---------- */
+
+input[type="text"],
+input[type="search"],
+input[type="number"] {
+    padding: 0.5rem 0.6rem;
+    font: inherit;
+    color: #fff;
+    background: #1d2024;
+    border: 1px solid #0b0c0e;
+    border-radius: 3px;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7),
+                0 1px 0 rgba(255, 255, 255, 0.06);
+    outline: none;
+}
+
+input[type="text"],
+input[type="search"] {
+    width: 100%;
+    max-width: 30rem;
+}
+
+input::placeholder {
+    color: #8a9097;
+}
+
+input:focus {
+    border-color: #3d8fd9;
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.7),
+                0 0 5px rgba(61, 143, 217, 0.7);
+}
+
+/* ---------- Időjárás ---------- */
+
+#temperature {
+    margin: 0.6rem 0;
+    font: bold 2.4rem "Trebuchet MS", Tahoma, Arial, sans-serif;
+    color: #f2f4f7;
+    text-shadow: 0 2px 0 #000, 0 0 12px rgba(70, 150, 235, 0.4);
+}
+
+/* ---------- Lábléc ---------- */
+
+#footer {
+    flex: none;
+    padding: 0.8rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #858b94;
+    text-shadow: 0 -1px 0 #000;
+    background: #1e2024;
+    background: linear-gradient(#25282d, #1a1c20);
+    border-top: 1px solid #0d0e10;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Telefon / álló kijelző: az oldal a teljes szélességet kitölti, a tartalom egymás alá kerül ---------- */
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+    body {
+        display: block;
+        height: auto;
+        min-height: 0;
+        padding: 0;
+    }
+
+    #page {
+        width: 100%;
+        height: auto;
+        margin: 0;
+        border-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    #content {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        padding: 1rem;
+        overflow: visible;
+    }
+
+    /* sorrend telefonon: idő + kereső, időjárás, gyorselérés */
+    #main  { order: 1; }
+    #right { order: 2; }
+    #left  { order: 3; }
+
+    .box {
+        margin-bottom: 1rem;
+    }
+
+    #header {
+        padding: 1rem 1.1rem;
+    }
+
+    #header h1 {
+        font-size: 1.9rem;
+    }
+
+    #clock {
+        font-size: 3rem;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="page">
+
+    <!-- FEJLÉC -->
+
+    <div id="header">
+        <h1>CZM Startlap</h1>
+    </div>
+
+    <!-- NAVIGÁCIÓ -->
+
+    <div id="nav">
+        <a href="https://czmhungary.github.io/czm-systems/">
+            Letöltések
+        </a>
+    </div>
+
+    <div id="content">
+
+        <!-- BAL OLDAL -->
+
+        <div id="left">
+
+            <div class="box">
+                <h2>Gyors elérések</h2>
+
+                <div class="inside">
+
+                    <p>
+                        <a href="https://www.youtube.com">YouTube</a>
+                    </p>
+                  
+                  <p>
+                        <a href="https://www.trash.plus">Trash.Plus</a>
+                    </p>
+
+                    <p>
+                        <a href="https://www.trashcity.net">TrashCity</a>
+                    </p>
+
+                    <p>
+                        <a href="https://account.proton.me/login">Protonmail</a>
+                    </p>
+
+                    <p>
+                        <a href="https://accounts.freemail.hu">Freemail</a>
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- KÖZÉPSŐ OSZLOP -->
+
+        <div id="main">
+
+            <div class="box">
+                <h2>Idő</h2>
+
+                <div class="inside">
+
+                    <div id="clock">
+                        00:00:00
+                    </div>
+
+                    <p id="date">
+                        Dátum betöltése...
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="box">
+                <h2>Internetkeresés</h2>
+
+                <div class="inside">
+
+                    <form action="https://duckduckgo.com/" method="get">
+
+                        <p>
+                            <input
+                                name="q"
+                                type="search"
+                                placeholder="Keress..."
+                                aria-label="DuckDuckGo keresés"
+                                required
+                            >
+                        </p>
+
+                        <button type="submit">
+                            KERESÉS
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- JOBB OLDAL -->
+
+        <div id="right">
+
+            <div class="box">
+                <h2>Helyi időjárás</h2>
+
+                <div class="inside">
+
+                    <p id="weatherText">
+                        Békéscsaba aktuális időjárásának betöltése...
+                    </p>
+
+                    <div id="temperature">
+                        -- °C
+                    </div>
+
+                    <p>
+                        <button type="button" id="weatherButton">
+                            Frissítés
+                        </button>
+                    </p>
+
+                    <p>
+                        <button type="button" id="cityButton">
+                            Város módosítása
+                        </button>
+                    </p>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LÁBLÉC -->
+
+    <div id="footer">
+        &copy; CZM Hungary Startlap 2026
+    </div>
+
+</div>
+
+<script>
+
+/* ÓRA ÉS DÁTUM */
+
+const $ = id => document.getElementById(id);
+
+const clockEl = $("clock");
+const dateEl = $("date");
+const weatherTextEl = $("weatherText");
+const temperatureEl = $("temperature");
+
+/* a formázók egyszer jönnek létre, nem másodpercenként */
+
+const timeFormat = new Intl.DateTimeFormat("hu-HU", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit"
+});
+
+const dateFormat = new Intl.DateTimeFormat("hu-HU", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+    weekday: "long"
+});
+
+let clockTimer = 0;
+let lastDate = "";
+
+function updateClock() {
+
+    const now = new Date();
+    const date = dateFormat.format(now);
+
+    clockEl.textContent = timeFormat.format(now);
+
+    /* a dátum csak akkor íródik újra, ha tényleg változott */
+    if (date !== lastDate) {
+        lastDate = date;
+        dateEl.textContent = date;
+    }
+
+    /* a következő egész másodpercre időzít, így nincs csúszás */
+    clockTimer = setTimeout(updateClock, 1000 - now.getMilliseconds());
+}
+
+/* rejtett fülön az óra áll, visszatéréskor azonnal frissül */
+document.addEventListener("visibilitychange", () => {
+
+    clearTimeout(clockTimer);
+
+    if (!document.hidden) {
+        updateClock();
+    }
+
+});
+
+updateClock();
+
+if (document.hidden) {
+    clearTimeout(clockTimer);
+}
+
+
+/* IDŐJÁRÁS */
+
+const defaultCity = {
+    name: "Békéscsaba",
+    latitude: 46.6833,
+    longitude: 21.1000
+};
+
+const weatherDescriptions = {
+    0: "Derült ég",
+    1: "Többnyire derült",
+    2: "Részben felhős",
+    3: "Borult",
+    45: "Ködös",
+    48: "Zúzmarás köd",
+    51: "Enyhe szitálás",
+    53: "Szitálás",
+    55: "Erős szitálás",
+    61: "Enyhe eső",
+    63: "Eső",
+    65: "Erős eső",
+    71: "Enyhe havazás",
+    73: "Havazás",
+    75: "Erős havazás",
+    80: "Záporok",
+    81: "Erős záporok",
+    82: "Heves záporok",
+    95: "Zivatar"
+};
+
+/* MENTETT VÁROS BETÖLTÉSE */
+
+let cityData = defaultCity;
+
+try {
+    const savedCity = localStorage.getItem("czmWeatherCity");
+
+    if (savedCity) {
+        cityData = JSON.parse(savedCity);
+
+        if (
+            !cityData.name ||
+            !Number.isFinite(cityData.latitude) ||
+            !Number.isFinite(cityData.longitude)
+        ) {
+            cityData = defaultCity;
+        }
+    }
+} catch (error) {
+    cityData = defaultCity;
+}
+
+let city = cityData.name;
+let latitude = cityData.latitude;
+let longitude = cityData.longitude;
+
+
+/* VÁROS MENTÉSE */
+
+function saveCity() {
+
+    try {
+        localStorage.setItem("czmWeatherCity", JSON.stringify({
+            name: city,
+            latitude: latitude,
+            longitude: longitude
+        }));
+    } catch (error) {}
+
+}
+
+
+/* IDŐJÁRÁS BETÖLTÉSE */
+
+let weatherRequest = null;
+
+async function loadWeather() {
+
+    /* a még futó, elavult kérést megszakítja */
+    if (weatherRequest) {
+        weatherRequest.abort();
+    }
+
+    const request = weatherRequest = new AbortController();
+
+    weatherTextEl.textContent = city + " – időjárás betöltése...";
+    temperatureEl.textContent = "-- °C";
+
+    try {
+
+        const url =
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}` +
+            `&longitude=${longitude}&current=temperature_2m,weather_code` +
+            `&timezone=auto`;
+
+        const response = await fetch(url, { signal: request.signal });
+
+        if (!response.ok) {
+            throw new Error("Hálózati hiba");
+        }
+
+        const current = (await response.json()).current;
+
+        temperatureEl.textContent =
+            Math.round(current.temperature_2m) + " °C";
+
+        weatherTextEl.textContent =
+            city + " · " +
+            (weatherDescriptions[current.weather_code] || "Változó időjárás");
+
+    } catch (error) {
+
+        if (request.signal.aborted) {
+            return;
+        }
+
+        weatherTextEl.textContent =
+            "Az időjárás most nem érhető el. Ellenőrizd az internetkapcsolatot!";
+
+    }
+
+}
+
+
+/* IDŐJÁRÁS FRISSÍTÉSE */
+
+$("weatherButton").addEventListener("click", loadWeather);
+
+
+/* VÁROS MÓDOSÍTÁSA */
+
+$("cityButton").addEventListener("click", async () => {
+
+    const newCity = prompt(
+        "Melyik város időjárását szeretnéd látni?",
+        city
+    );
+
+    if (!newCity || !newCity.trim()) {
+        return;
+    }
+
+    weatherTextEl.textContent = "Város keresése...";
+
+    try {
+
+        const url =
+            "https://geocoding-api.open-meteo.com/v1/search?name=" +
+            encodeURIComponent(newCity.trim()) +
+            "&count=1&language=hu&format=json";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Hálózati hiba");
+        }
+
+        const data = await response.json();
+
+        if (!data.results || data.results.length === 0) {
+
+            weatherTextEl.textContent =
+                "Nem található ilyen város.";
+
+            return;
+        }
+
+        const result = data.results[0];
+
+        city = result.name;
+        latitude = result.latitude;
+        longitude = result.longitude;
+
+        saveCity();
+
+        await loadWeather();
+
+    } catch (error) {
+
+        weatherTextEl.textContent =
+            "A város keresése nem sikerült. Próbáld újra!";
+
+    }
+
+});
+
+
+/* INDÍTÁS */
+
+loadWeather();
+
+</script>
+
+</body>
+</html>
